@@ -1,0 +1,31 @@
+resources:
+  jobs:
+    Youtube_EarthQuake_Job:
+      name: Youtube_EarthQuake_Job
+      tasks:
+        - task_key: Ingestion_Bronze
+          notebook_task:
+            notebook_path: ../src/notebooks/ingestion_bronze.ipynb
+            base_parameters:
+              catalog_name: youtube_dev
+            source: WORKSPACE
+        - task_key: youtube_earthquake_bronze_silver
+          depends_on:
+            - task_key: Ingestion_Bronze
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.youtube_project_bundle_etl.id}
+        - task_key: dashboard_refresh
+          depends_on:
+            - task_key: youtube_earthquake_bronze_silver
+          dashboard_task:
+            subscription:
+              attachment:
+                page_attachment: {}
+            dashboard_id: ${resources.dashboards.earthquake_monitor.id}
+      queue:
+        enabled: true
+      parameters:
+        - name: catalog_name
+          default: ${var.catalog}
+      performance_target: PERFORMANCE_OPTIMIZED
+      parent_path: /Workspace/Users/vijaiananths@outlook.com
